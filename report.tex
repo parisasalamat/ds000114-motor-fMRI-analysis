@@ -1,0 +1,247 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs,longtable,array,graphicx,hyperref,xcolor,caption,enumitem,fancyhdr}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black,
+pdftitle={Group-Level Motor fMRI Analysis of ds000114},pdfauthor={Parisa Salamat}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small SPM12 Group-Level fMRI Analysis}
+\fancyhead[R]{\small ds000114 -- Test Session}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\title{\textbf{Group-Level fMRI Analysis of Motor Tasks}\\[0.3em]
+\large OpenNeuro ds000114 -- Test Session\\[0.3em]
+\normalsize Finger, Foot, and Lips Conditions}
+\author{Parisa Salamat\\\small \href{https://github.com/parisasalamat}{github.com/parisasalamat}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This report documents an SPM12-based fMRI analysis of the test session
+(\texttt{ses-test}) from OpenNeuro dataset ds000114. Ten participants
+(\texttt{sub-01}--\texttt{sub-10}) were included. The workflow comprised
+functional preprocessing, subject-level modelling, and group-level analysis
+of Finger, Foot, and Lips conditions. The supplied preprocessing batch
+specifies slice-timing correction, realignment, coregistration, tissue
+segmentation, normalization to MNI space, and spatial smoothing. Group-level
+maps were inspected at voxel-wise $p<0.001$ uncorrected with a minimum
+cluster extent of 5 voxels. The reported $df=9$ is consistent with a
+one-sample t-test across 10 participants. Results are descriptive and
+require cautious interpretation because the threshold is uncorrected.
+\end{abstract}
+
+\section{Introduction}
+Motor-task fMRI can be used to examine BOLD signal changes associated with
+different movement conditions. This project analysed the Finger, Foot,
+and Lips conditions from the test session of ds000114 using SPM12 and
+MATLAB. The objectives were to document the preprocessing workflow and
+describe subject-level and group-level analysis outputs.
+
+\section{Dataset and Analysis Scope}
+\begin{table}[h!]\centering
+\caption{Dataset and analysis overview.}
+\begin{tabular}{@{}ll@{}}\toprule
+Dataset & OpenNeuro ds000114\\
+Session & \texttt{ses-test}\\
+Participants & 10 (\texttt{sub-01}--\texttt{sub-10})\\
+Functional task & \texttt{fingerfootlips}\\
+Conditions & Finger, Foot, Lips\\
+Software & MATLAB and SPM12\\
+Group statistic & T statistic; $df=9$\\
+Display threshold & $p<0.001$ uncorrected; $k\geq5$\\
+\bottomrule\end{tabular}\end{table}
+The preprocessing script expects one 4D functional NIfTI file and one
+T1-weighted anatomical image per participant. Acquisition metadata should
+be verified against the BIDS JSON sidecars.
+
+\section{Preprocessing}
+Preprocessing was performed using a MATLAB batch built with SPM12. The
+batch iterates over participants \texttt{sub-01} to \texttt{sub-10}.
+
+\subsection{Slice-timing correction}
+The batch specifies 30 slices, repetition time $TR=2.5$ s, acquisition
+time $TA=2.4166667$ s, and reference slice 15. The slice order is odd
+slices ascending followed by even slices ascending:
+\[
+1,3,5,\ldots,29,2,4,6,\ldots,28,30.
+\]
+The output prefix is \texttt{a}.
+
+\subsection{Realignment}
+Slice-time-corrected volumes were realigned using Estimate \& Reslice.
+The estimation quality was 0.9, separation 4 mm, and estimation smoothing
+5 mm FWHM. Register-to-mean was enabled. Resliced images used 4th-degree
+B-spline interpolation and prefix \texttt{r}.
+
+\subsection{Coregistration}
+The mean functional image was the reference and the T1-weighted image
+was the source. Coregistration used normalized mutual information (NMI),
+separation values of 4 and 2 mm, and Estimate only.
+
+\subsection{Segmentation}
+The T1-weighted image was segmented using the SPM12 tissue probability
+maps (\texttt{TPM.nii}). Native-space tissue outputs were requested for
+the first five tissue classes. A forward deformation field was estimated
+for normalization, and bias-corrected image writing was enabled.
+
+\subsection{Normalization and smoothing}
+The forward deformation field was applied to the realigned functional
+images. The bounding box was
+\[
+[-78,-112,-70]\ \text{to}\ [78,76,85]\ \text{mm},
+\]
+with 2 mm isotropic voxels and 4th-degree B-spline interpolation.
+Normalized images were smoothed with a Gaussian kernel of
+$8\times8\times8$ mm FWHM.
+
+\begin{table}[h!]\centering
+\caption{Preprocessing parameters transcribed from the supplied MATLAB batch.}
+\begin{tabular}{@{}lll@{}}\toprule
+Stage & Parameter & Value\\\midrule
+Slice timing & Slices / TR / TA & 30 / 2.5 s / 2.4167 s\\
+Slice timing & Reference slice & 15\\
+Realignment & Quality / separation / FWHM & 0.9 / 4 mm / 5 mm\\
+Realignment & Register to mean & Enabled\\
+Coregistration & Cost function & NMI\\
+Coregistration & Separation & 4 mm, 2 mm\\
+Normalization & Voxel size & 2 mm isotropic\\
+Normalization & Interpolation & 4th-degree B-spline\\
+Smoothing & FWHM & 8 mm isotropic\\
+\bottomrule\end{tabular}\end{table}
+
+\section{Subject-Level Statistical Analysis}
+First-level analysis was performed for individual participants before
+group-level inference. The supplied preprocessing script does not contain
+the first-level model specification. Therefore, the exact condition
+onsets/durations, HRF basis, high-pass filter, serial-correlation model,
+motion/nuisance regressors, and contrast vectors must be documented from
+the actual first-level SPM.mat files or model batch. No unverified values
+are assumed here.
+
+\section{Group-Level Statistical Analysis}
+Separate group-level maps were inspected for Finger, Foot, and Lips.
+The reported $df=9$ is consistent with a one-sample t-test across 10
+participants ($N-1=9$). The display threshold was voxel-wise
+$p<0.001$ uncorrected with a minimum cluster size of 5 voxels.
+
+\subsection{Foot condition}
+Two suprathreshold clusters were reported.
+
+\begin{longtable}{@{}r r r r >{\raggedright\arraybackslash}p{5.8cm}@{}}
+\caption{Foot: group-level suprathreshold clusters.}\\
+\toprule \# & Voxels & Peak $t$ & MNI $(x,y,z)$ & Peak atlas label\\\midrule
+\endfirsthead
+\toprule \# & Voxels & Peak $t$ & MNI $(x,y,z)$ & Peak atlas label\\\midrule
+\endhead
+1 & 33 & 6.3061 & $(-46,-32,24)$ & Left inferior parietal lobule / supramarginal region; peak labelled white matter\\
+2 & 15 & 5.0792 & $(-4,-14,68)$ & Left medial frontal / paracentral lobule; BA 6, SMA overlap\\
+\bottomrule
+\end{longtable}
+The second cluster lies in a medial frontal/paracentral region labelled
+BA 6 and overlaps the supplementary motor area in the atlas output.
+This is broadly compatible with motor planning or execution-related
+territories. The first cluster lies in the left supramarginal/inferior
+parietal region, potentially involved in sensorimotor integration.
+However, its peak was labelled white matter, so this interpretation
+should remain cautious.
+
+\subsection{Lips condition}
+Nine suprathreshold clusters were reported.
+
+\begin{longtable}{@{}r r r r >{\raggedright\arraybackslash}p{5.8cm}@{}}
+\caption{Lips: group-level suprathreshold clusters.}\\
+\toprule \# & Voxels & Peak $t$ & MNI $(x,y,z)$ & Peak atlas label\\\midrule
+\endfirsthead
+\toprule \# & Voxels & Peak $t$ & MNI $(x,y,z)$ & Peak atlas label\\\midrule
+\endhead
+1 & 5 & 4.7764 & $(32,-56,-18)$ & Right posterior cerebellum / Declive; atlas also labels Fusiform\\
+2 & 5 & 4.7338 & $(34,-70,-8)$ & Right occipital sub-gyral white matter\\
+3 & 56 & 6.2923 & $(-42,-64,0)$ & Left middle temporal / middle occipital region; peak labelled white matter\\
+4 & 31 & 5.9241 & $(48,-54,6)$ & Right middle temporal gyrus; peak labelled white matter\\
+5 & 6 & 4.6541 & $(12,-12,4)$ & Right thalamus, ventral lateral nucleus\\
+6 & 508 & 7.1620 & $(-46,-12,24)$ & Left precentral/postcentral region; substantial white-matter overlap\\
+7 & 383 & 10.6193 & $(54,-6,30)$ & Right precentral/postcentral region; substantial white-matter overlap\\
+8 & 31 & 8.7042 & $(-48,6,48)$ & Left middle frontal / precentral region, BA 6\\
+9 & 7 & 4.6600 & $(-38,4,60)$ & Left middle frontal white matter / precentral vicinity\\
+\bottomrule
+\end{longtable}
+The two largest clusters (6 and 7) are around bilateral precentral and
+postcentral regions, with reported overlap in BA 6 and smaller portions
+of BA 4. These locations are broadly compatible with sensorimotor
+involvement during an orofacial movement condition. Cluster 8 is near
+left premotor territory (BA 6). The thalamic and cerebellar clusters
+may be relevant to motor circuitry, although their extents are small.
+
+Temporal and occipital clusters are less straightforward to explain
+for a simple lips-movement contrast. Furthermore, many voxels in the
+larger perirolandic clusters were labelled white matter. The maps should
+be checked against the normalized anatomical underlay before assigning
+functional labels.
+
+\subsection{Finger condition}
+The Finger group analysis was reported with 24 suprathreshold clusters
+at the same threshold. The previously inspected output included
+precentral/postcentral and sensorimotor territories, cerebellar regions,
+and bilateral pallidal regions. It also included sizeable temporal and
+occipital clusters that are not readily explained by a simple
+finger-movement interpretation. The complete numerical Finger cluster
+table should be inserted from the final xjView export before publication;
+it is not reproduced here because a complete verified table is not
+available in the supplied preprocessing script.
+
+\section{Discussion}
+The Foot result includes a medial frontal/paracentral BA 6 cluster,
+an anatomically plausible motor-related location for a lower-limb
+condition. The Lips result shows large bilateral perirolandic clusters,
+broadly compatible with motor-related activity. The Finger map has a
+more mixed spatial pattern, including both sensorimotor/subcortical
+findings and unexpected temporal/occipital clusters.
+
+These maps should not be used to rank task activation strength directly.
+Cluster size and peak T-value depend on contrast definition, variance,
+preprocessing, model specification, and thresholding. Cross-task
+comparison requires confirmation that first-level contrasts are
+comparable and that the corresponding contrast images were entered
+consistently into the group models.
+
+\section{Limitations}
+\begin{itemize}[leftmargin=1.2em]
+\item The threshold is uncorrected and does not control FWE or FDR.
+\item An extent threshold of 5 voxels is not cluster-level corrected
+significance.
+\item Atlas peak labels may fall in white matter or tissue boundaries.
+\item The exact first-level design, contrast vectors, nuisance regressors,
+and complete second-level batch were not included in the supplied
+preprocessing script.
+\item The batch specifies 30 slices and $TR=2.5$ s; verify these against
+the BIDS metadata.
+\item The full Finger cluster table and statistical-map figures should
+be added for a complete numerical report.
+\end{itemize}
+
+\section{Reproducibility}
+The preprocessing batch and documentation are included in the associated
+GitHub repository. Reproduction requires ds000114, MATLAB, and SPM12,
+followed by local path configuration. The first- and second-level model
+batches and exact contrast definitions should also be archived.
+
+\section{Conclusion}
+This project documents preprocessing and group-level analysis of
+Finger, Foot, and Lips conditions in 10 participants from the ds000114
+test session. The Foot and Lips maps contain clusters in motor-related
+cortical territories, while the Finger map shows a more mixed pattern.
+Because inference used an uncorrected threshold and several clusters show
+white-matter overlap or unexpected anatomical locations, findings should
+be considered exploratory pending verification of model settings,
+acquisition metadata, quality-control outputs, and corrected inference.
+
+\section*{Data and Software}
+\begin{itemize}[leftmargin=1.2em]
+\item Dataset: \url{https://openneuro.org/datasets/ds000114}
+\item Statistical analysis: SPM12 running in MATLAB.
+\item Cluster reporting: xjView.
+\end{itemize}
+\end{document}
