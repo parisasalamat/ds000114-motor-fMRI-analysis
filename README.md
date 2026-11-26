@@ -71,12 +71,7 @@ The reported group maps have `df=9`, consistent with a one-sample t-test across 
 
 ## Report
 
-The English report is in [`reports/report.tex`](reports/report.tex). Compile from the `reports/` directory:
-
-```bash
-pdflatex report.tex
-pdflatex report.tex
-```
+The English report is in [`report.tex`](report.tex). 
 
 
 
